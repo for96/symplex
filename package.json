@@ -9,7 +9,9 @@
     "dev": "node build.mjs --watch",
     "watch": "node build.mjs --watch",
     "test:cnf": "node scripts/test-cnf.mjs",
-    "icons": "node scripts/generate-icons.js"
+    "icons": "node scripts/generate-icons.js",
+    "test": "npm run test:cnf && npm test --workspace symplex-core",
+    "pack:core": "npm pack --workspace symplex-core"
   },
   "engines": {
     "node": ">=18"
@@ -17,5 +19,11 @@
   "devDependencies": {
     "esbuild": "^0.21.5",
     "sharp": "^0.33.5"
+  },
+  "workspaces": [
+    "packages/core"
+  ],
+  "dependencies": {
+    "symplex-core": "0.1.0"
   }
 }

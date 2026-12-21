@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { analyzeCNF, evaluate } from "../src/cnf.js";
+import { analyzeCNF, evaluate } from "symplex-core";
 
 function clauseKeys(result) {
   return result.clauses

@@ -1373,9 +1373,8 @@ const CNF = {
   evaluate,
 };
 
-if (typeof window !== "undefined") window.CNF = CNF;
-
 export {
+  CNF,
   analyzeCNF,
   parseLogic,
   formatAst,

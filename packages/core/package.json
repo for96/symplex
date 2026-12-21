@@ -1,0 +1,18 @@
+{
+  "name": "symplex-core",
+  "version": "0.1.0",
+  "description": "Step-by-step simplex tableaux, linear programming duality, 2D feasible regions and CNF constraints.",
+  "type": "module",
+  "exports": "./src/index.js",
+  "files": ["src", "examples"],
+  "sideEffects": false,
+  "license": "UNLICENSED",
+  "engines": { "node": ">=18" },
+  "repository": { "type": "git", "url": "git+https://github.com/for96/symplex.git", "directory": "packages/core" },
+  "bugs": { "url": "https://github.com/for96/symplex/issues" },
+  "keywords": ["simplex", "linear-programming", "operations-research", "duality", "cnf"],
+  "scripts": {
+    "test": "node --test test/core.test.js test/solver.test.js",
+    "prepublishOnly": "npm test"
+  }
+}

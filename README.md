@@ -1,74 +1,67 @@
-# Simplesso — Simulatore di Ricerca Operativa
+# Symplex
 
-Webapp didattica per il corso di Ricerca Operativa: algoritmo del **simplesso** a due fasi, **tagli di Gomory** e di **copertura** per problemi interi, **analisi di sensitività**, **dualità** e modellazione logica in **CNF**.
+[Open the simulator](https://symplex-ecru.vercel.app/) · [Italiano](README.it.md) · [JavaScript API](packages/core/README.md) · [Contribute](CONTRIBUTING.md)
 
-Gira tutto nel browser in localStorage. React 18 caricato da CDN, JSX pre-compilato via esbuild in un singolo bundle.
+Explore linear programming one pivot at a time. Symplex puts the model, feasible region and simplex tableau side by side so you can see which constraint stops a move and how the basis changes. The browser does the calculations. No account is required.
 
-## Funzionalità
+![Symplex in English showing the optimum at (2, 3), the final tableau and sensitivity ranges](docs/images/symplex-en.png)
 
-- **Editor LP/ILP** strutturato e testuale, con storico locale
-- **Simplesso a due fasi** con regola di Dantzig (gradiente) o di Bland
-- **Visualizzazione geometrica 2D** della regione ammissibile, vertici, percorso del simplesso, vettore gradiente
-- **Tagli di Gomory** (frazionari, fila per fila del tableau) e **tagli di copertura** (su variabili binarie), con resa anche sul piano cartesiano
-- **Analisi di sensitività** sui costi e sui termini noti
-- **Problema duale** generato automaticamente con visualizzazione
-- **Workspace di dualità** separato: dato `x*` ricava `y*` (e viceversa) tramite scarti complementari, completo dei passaggi
-- **Workspace CNF**: interpreta frasi controllate o formule logiche, applica riscritture, Boole e De Morgan, quindi genera vincoli lineari su variabili binarie
-- Tema chiaro/scuro, italiano/inglese, tipografia accademica
+## Try a two-minute experiment
 
-## Sviluppo locale
+Open **Simplex**, choose **Text**, paste the model below and select **Apply**. Use two nonnegative continuous variables with no extra upper bounds.
 
-Requisiti: Node.js ≥ 18.
-
-```bash
-npm install
-npm run build      # build singolo → dist/bundle.js
-# oppure
-npm run dev        # watch mode (ricompila a ogni salvataggio)
+```text
+max z = 2x1 + 3x2
+subject to
+x1 <= 4
+x2 <= 3
+x1 + x2 <= 5
 ```
 
-Apri `index.html` direttamente nel browser (funziona anche con `file://`) oppure lancia `Avvia.cmd` (Windows) per un server HTTP locale su `http://localhost:8000`.
+Step forward with **→**. Compare **Gradient** (Dantzig) with **Bland** from the initial tableau.
 
-## Deploy su Vercel
+| Rule | Vertices after the origin | Pivots | Maximum |
+| --- | --- | ---: | ---: |
+| Dantzig | (0, 3) → (2, 3) | 2 | 13 |
+| Bland | (4, 0) → (4, 1) → (2, 3) | 3 | 13 |
 
-Il repository è già configurato (`vercel.json`):
+Why is 13 the best possible result? Rewrite the objective as `2(x1 + x2) + x2`. The last two constraints give an upper bound of `2 × 5 + 3`, reached at (2, 3). Change 5 to 6 and compare the new result with the sensitivity table.
 
-1. Importa il repo su [vercel.com/new](https://vercel.com/new)
-2. Conferma — niente da configurare, Vercel rileva `package.json` e usa:
-   - **Build command**: `npm run build`
-   - **Output directory**: `.` (la root, dove si trova `index.html` e la cartella `dist/` rigenerata)
-3. Push su `main` → deploy automatico
+## Three workspaces
 
-La cartella `dist/` è in `.gitignore` perché viene ricreata da Vercel al build.
+- **Simplex** — enter a model as text or coefficients, inspect two-phase pivots and compare cost and RHS ranges. For two variables, follow the path on the graph. For suitable integer models, apply Gomory or cover cuts and inspect dual-simplex steps.
+- **Duality** — enter a candidate primal or dual solution and follow complementary slackness, feasibility checks and objective values.
+- **CNF** — try `A1 => (A2 xor A3)` in **Formula** mode. Follow the logical rewrites and the conversion of each clause into a binary linear constraint. Phrase mode accepts controlled sentence patterns.
 
-## Struttura del progetto
+Use small teaching examples. Numerical tolerances can affect ill-conditioned inputs. An LP relaxation can have a fractional optimum. The cut controls do not implement a general mixed-integer solver.
 
-```
-index.html              # Entry HTML, carica React da CDN + dist/bundle.js
-styles.css              # Design tokens, temi, responsive
-build.mjs               # Config esbuild
-src/
-  main.jsx              # Bundle entry: ordine import
-  simplex.js            # Algoritmo: due fasi, pivoting, tagli, sensitività, duale
-  geometry.js           # Vertici regione ammissibile, clipping rette
-  duality.js            # Risoluzione duale via scarti complementari
-  cnf.js                # Parser logico, trasformazione CNF e codifica lineare
-  i18n.js               # Dizionario IT/EN
-  app.jsx               # Root component, orchestrazione stato
-  problem.jsx           # Editor LP/ILP
-  tableau.jsx           # Vista tableau + step bar + tagli
-  geometry-view.jsx     # SVG regione ammissibile
-  duality-view.jsx      # Workspace dualità (cap. 4)
-  cnf-view.jsx          # Workspace di modellazione dei predicati logici
-  tweaks-panel.jsx      # Pannello sviluppatore (palette, densità, tema)
+## Run locally
+
+Use Node.js 18+ and npm 8+ from the repository root.
+
+```sh
+npm ci
+npm test
+npm run build
 ```
 
-### 📋 Todo
-- [x] Aggiungere i vincoli sulle variabili primali nel selettore problema Primale in **Dualità**
-- [x] Risolvere il procedimento di calcolo del taglio di gomory secondo le direttive delle slide del prof.
-- [x] Aggiungere **semplificazioni** - ove possibili - nell'algoritmo (e.g. trucchi per evitare l'ingresso della variabile artificiale, etc.).
-- [x] Aggiungere l'**analisi della sensitività** in: simplesso, dualità.
+Open `index.html` in a browser. React and the fonts are loaded from CDNs on first use. `npm run dev` rebuilds the bundle when files change. Refresh the browser to see the result. For service-worker testing, serve the repository on localhost, for example with `python -m http.server 8000 --bind 127.0.0.1`. The service worker requires HTTP on localhost or HTTPS.
 
-## Crediti
+Saved models and settings use local browser storage. Clearing site data removes them. Browser storage for a local file can differ from storage on the hosted site.
 
-Creato come strumento di studio per Ricerca Operativa.
+## Use the engine separately
+
+```sh
+node packages/core/examples/pivots.mjs
+npm run pack:core
+```
+
+The [package guide](packages/core/README.md) covers local installation, `solveLP`, tableau history, bounds and individual cuts. The app uses that same package through an npm workspace. See the [Italian classroom exercise](docs/laboratorio.md) and [development guide](CONTRIBUTING.md).
+
+## Project background
+
+Symplex began as a study tool for an Operations Research course. This independent student project was developed with AI assistance.
+
+## Distribution
+
+This repository currently has no open-source license. The engine is packaged for local use and has not been published to npm.
